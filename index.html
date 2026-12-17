@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball &amp; Fußball Frankfurt</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-cream: #f7f4ec;
+            --bg-sand: #ede7d9;
+            --surface: #ffffff;
+            --green-dark: #1f3a2e;
+            --green-main: #3b6b51;
+            --green-soft: #e3efe7;
+            --earth: #6b5f4f;
+            --terra: #b85d38;
+            --terra-soft: #f9ebe4;
+            --border: #ddd5c4;
+            --text: #1c2420;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-cream);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-serif-title {
+            font-family: 'Merriweather', Georgia, serif;
+        }
+
+        .container-app {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .site-header {
+            background: linear-gradient(135deg, #1f3a2e 0%, #2f5542 100%);
+            color: #f7f4ec;
+            padding: 1.25rem 0;
+            border-bottom: 3px solid #4d8064;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            margin: 0.2rem 0 0;
+            font-size: 0.85rem;
+            color: #d6e6dc;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.55rem 0.95rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--green-main);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--green-dark);
+        }
+
+        .btn-accent {
+            background-color: #e6f2ea;
+            color: var(--green-dark);
+            border-color: #b7d3c2;
+        }
+
+        .btn-accent:hover {
+            background-color: #d2e6d9;
+        }
+
+        .btn-outline {
+            background-color: var(--surface);
+            color: var(--green-dark);
+            border-color: var(--border);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-sand);
+        }
+
+        .btn-terra {
+            background-color: var(--terra);
+            color: #fff;
+        }
+
+        .btn-terra:hover {
+            background-color: #9e4d2d;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        main {
+            flex: 1;
+            padding: 1.5rem 0 2.5rem;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(31, 58, 46, 0.04);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--earth);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.45fr 1fr;
+            gap: 1.25rem;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(31, 58, 46, 0.05);
+        }
+
+        .card-header {
+            padding: 0.95rem 1.15rem;
+            background: #faf7f0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--green-dark);
+        }
+
+        .card-body {
+            padding: 1rem 1.15rem;
+        }
+
+        #map-container {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            background: #e9e4d8;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .map-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(160deg, #e5eee7 0%, #f2ede1 100%);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--green-dark);
+        }
+
+        .map-hint {
+            padding: 0.65rem 1rem;
+            font-size: 0.8rem;
+            color: var(--earth);
+            background: #faf7f0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .field {
+            margin-bottom: 0.85rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--earth);
+            margin-bottom: 0.3rem;
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #fbf9f4;
+            color: var(--text);
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--green-main);
+            box-shadow: 0 0 0 3px rgba(59, 107, 81, 0.14);
+            background: #fff;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--earth);
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--green-dark);
+            color: #fff;
+            border-color: var(--green-dark);
+        }
+
+        .spot-list {
+            max-height: 410px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .spot-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.8rem 0.9rem;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            transition: border-color 0.15s ease;
+        }
+
+        .spot-item:hover {
+            border-color: #b7c8bc;
+        }
+
+        .spot-item.free {
+            background: #f5faf6;
+            border-color: #c5ddcd;
+        }
+
+        .spot-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .spot-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            color: var(--green-dark);
+            cursor: pointer;
+        }
+
+        .spot-name:hover {
+            text-decoration: underline;
+        }
+
+        .spot-meta {
+            font-size: 0.78rem;
+            color: var(--earth);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.18rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-locked {
+            background: var(--terra-soft);
+            color: var(--terra);
+        }
+
+        .badge-free {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .spot-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-top: 0.15rem;
+        }
+
+        .is-hidden {
+            display: none !important;
+        }
+
+        .panel-section {
+            margin-top: 1.5rem;
+        }
+
+        .tabs-switch {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.35rem;
+            background: var(--bg-sand);
+            padding: 0.3rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            padding: 0.45rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: transparent;
+            color: var(--earth);
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--green-dark);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .notice-box {
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            background: var(--terra-soft);
+            border: 1px solid #e6c3b3;
+            color: #7d381d;
+            margin-bottom: 0.85rem;
+        }
+
+        .status-box {
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            background: var(--green-soft);
+            border: 1px solid #bdd9c7;
+            color: var(--green-dark);
+            margin-top: 0.75rem;
+        }
+
+        .mono-dump {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            background: #faf8f3;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .mono-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: #f0ebe0;
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+            color: #6b6152;
+        }
+
+        .mono-table-wrap {
+            max-height: 290px;
+            overflow: auto;
+            background: #fff;
+        }
+
+        .mono-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10.5px;
+            text-align: left;
+        }
+
+        .mono-table thead {
+            position: sticky;
+            top: 0;
+            background: #f4efe4;
+            border-bottom: 1px solid var(--border);
+            color: #6b6152;
+        }
+
+        .mono-table th, .mono-table td {
+            padding: 0.28rem 0.65rem;
+            border-bottom: 1px solid #f0ece2;
+            white-space: nowrap;
+        }
+
+        .pw-hidden {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: #dfd8ca;
+            color: #dfd8ca;
+            user-select: none;
+            cursor: pointer;
+            transition: color 0.12s ease, background-color 0.12s ease;
+        }
+
+        .pw-hidden:hover,
+        .pw-hidden.revealed {
+            background: #f3efe6;
+            color: #2c3530;
+            user-select: text;
+        }
+
+        .row-login-btn {
+            padding: 1px 7px;
+            font-size: 9.5px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: #fff;
+            color: #55503f;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .row-login-btn:hover {
+            background: #eef3ee;
+            border-color: #b7d3c2;
+        }
+
+        .row-user-link {
+            cursor: pointer;
+        }
+
+        .row-user-link:hover {
+            text-decoration: underline;
+            color: #2c3530;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.25rem;
+            right: 1.25rem;
+            background: var(--green-dark);
+            color: #fff;
+            padding: 0.65rem 1rem;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .site-footer {
+            background: #1a2f25;
+            color: #b7c9be;
+            padding: 1rem 0;
+            font-size: 0.78rem;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .footer-link {
+            background: none;
+            border: none;
+            color: #b7c9be;
+            font-size: 0.72rem;
+            opacity: 0.72;
+            cursor: pointer;
+            padding: 0.15rem 0.25rem;
+            font-family: inherit;
+        }
+
+        .footer-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+            color: #f7f4ec;
+        }
+
+        .tiny-readme-footer {
+            margin-top: 1.25rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 10px;
+            color: #968c7d;
+        }
+
+        .tiny-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            font-size: 10px;
+            color: #a3998b;
+            cursor: pointer;
+        }
+
+        .tiny-link:hover {
+            color: #4f463a;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container-app header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">🏀</div>
+                <div>
+                    <h1 class="font-serif-title">Basketball &amp; Fußball Frankfurt</h1>
+                    <p>Offene Courts, Bolzplätze und Kunstrasen in der Stadt finden und melden</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" id="btn-toggle-add" class="btn btn-accent">
+                    + Neuen Platz eintragen
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-app">
+        <section class="stats-row" aria-label="Platzstatistik">
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Plätze gesamt</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <span aria-hidden="true" style="font-size:1.4rem;">📍</span>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Bespielbar (frei)</div>
+                    <div class="stat-value" id="stat-free" style="color:#2d6a4f;">0</div>
+                </div>
+                <span aria-hidden="true" style="font-size:1.4rem;">🏀</span>
+            </div>
+            <div class="stat-card">
+                <div>
+                    <div class="stat-label">Gesperrt (kaputt)</div>
+                    <div class="stat-value" id="stat-locked" style="color:#b85d38;">0</div>
+                </div>
+                <span aria-hidden="true" style="font-size:1.4rem;">⚠️</span>
+            </div>
+        </section>
+
+        <section id="add-spot-card" class="card is-hidden" style="margin-bottom:1.25rem;">
+            <div class="card-header">
+                <h2 class="card-title">Neuen Platz eintragen</h2>
+                <button type="button" id="btn-close-add" class="btn btn-outline btn-sm">Schließen ✕</button>
+            </div>
+            <div class="card-body">
+                <form id="form-add-spot">
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem;">
+                        <div class="field">
+                            <label for="spot-name">Bezeichnung *</label>
+                            <input type="text" id="spot-name" class="input" placeholder="z. B. Court am Lohrberg" required>
+                        </div>
+                        <div class="field">
+                            <label for="spot-district">Stadtteil</label>
+                            <input type="text" id="spot-district" class="input" placeholder="z. B. Bornheim, Ginnheim, Niederrad">
+                        </div>
+                        <div class="field">
+                            <label for="spot-lat">Breitengrad (Lat)</label>
+                            <input type="number" step="0.0001" id="spot-lat" class="input" value="50.1109" required>
+                        </div>
+                        <div class="field">
+                            <label for="spot-lng">Längengrad (Lng)</label>
+                            <input type="number" step="0.0001" id="spot-lng" class="input" value="8.6821" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="spot-note">Kurze Notiz (optional)</label>
+                        <input type="text" id="spot-note" class="input" placeholder="z. B. Körbe ohne Netz, Belag trocken">
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+                        <span style="font-size:0.78rem; color:var(--earth);">
+                            Tipp: Ein Klick auf die Karte übernimmt die Koordinaten automatisch.
+                        </span>
+                        <button type="submit" class="btn btn-primary">Platz hinzufügen</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Karte · Frankfurt am Main</h2>
+                    <button type="button" id="btn-center-map" class="btn btn-outline btn-sm">Zentrieren</button>
+                </div>
+                <div id="map-container">
+                    <div id="map"></div>
+                    <div id="map-fallback" class="map-fallback">
+                        <div style="font-size:2.2rem; margin-bottom:0.5rem;">🗺️</div>
+                        <strong style="font-size:1rem;">Kartenansicht aktuell im Offline-Modus</strong>
+                        <p style="font-size:0.84rem; max-width:340px; color:var(--earth); margin:0.4rem 0 0.8rem;">
+                            Die externe Leaflet-Karte konnte nicht geladen werden. Du kannst trotzdem alle Plätze rechts in der Liste verwalten, filtern, hinzufügen und als gesperrt markieren.
+                        </p>
+                    </div>
+                </div>
+                <div class="map-hint">
+                    <span>🖱️ Klicke auf die Karte, um Koordinaten für einen neuen Platz zu wählen.</span>
+                    <span>Grün = bespielbar · Terrakotta = gesperrt</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Plätze</h2>
+                    <div class="filter-bar" role="tablist" aria-label="Plätze filtern">
+                        <button type="button" class="filter-btn active" data-filter="all">Alle</button>
+                        <button type="button" class="filter-btn" data-filter="free">Frei</button>
+                        <button type="button" class="filter-btn" data-filter="locked">Belegt</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="spot-list" class="spot-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="panel-user" class="card panel-section is-hidden" style="max-width:480px; margin-left:auto; margin-right:auto;">
+            <div class="card-header">
+                <h2 class="card-title">Benutzerbereich (Prototyp)</h2>
+                <button type="button" id="btn-close-user" class="btn btn-outline btn-sm">Schließen ✕</button>
+            </div>
+            <div class="card-body">
+                <div class="tabs-switch">
+                    <button type="button" id="tab-login" class="tab-btn active">Login</button>
+                    <button type="button" id="tab-register" class="tab-btn">Registrieren</button>
+                </div>
+
+                <form id="form-login">
+                    <div class="field">
+                        <label for="login-user">Benutzername oder E-Mail</label>
+                        <input type="text" id="login-user" class="input" placeholder="z. B. basket_001">
+                    </div>
+                    <div class="field">
+                        <label for="login-pass">Passwort</label>
+                        <input type="password" id="login-pass" class="input" placeholder="Beliebiges Test-Passwort">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%;">Simuliert einloggen</button>
+                    <div id="login-status" class="status-box is-hidden"></div>
+                </form>
+
+                <form id="form-register" class="is-hidden">
+                    <div class="notice-box">
+                        <strong>Wichtiger Hinweis:</strong> Dies ist ein reiner Prototyp zur Demonstration der App-Idee.
+                        Es werden <strong>keinerlei Daten lokal oder auf einem Server gespeichert</strong>.
+                    </div>
+                    <div class="field">
+                        <label for="reg-user">Wunschname (optional)</label>
+                        <input type="text" id="reg-user" class="input" placeholder="Wird nicht gespeichert">
+                    </div>
+                    <div class="field">
+                        <label for="reg-email">E-Mail (optional)</label>
+                        <input type="text" id="reg-email" class="input" placeholder="Wird nicht gespeichert">
+                    </div>
+                    <button type="submit" class="btn btn-terra" style="width:100%;">Hinweis bestätigen</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="panel-readme" class="card panel-section is-hidden">
+            <div class="card-header">
+                <h2 class="card-title">README · Über „Basketball &amp; Fußball Frankfurt“</h2>
+                <button type="button" id="btn-close-readme" class="btn btn-outline btn-sm">Schließen ✕</button>
+            </div>
+            <div class="card-body" style="font-size:0.9rem; color:#333c37;">
+                <p style="margin-top:0;">
+                    <strong>Basketball &amp; Fußball Frankfurt</strong> ist ein offener Web-App-Prototyp für alle, die in Frankfurt am Main
+                    schnell einen freien Court, Bolzplatz oder Kunstrasenplatz suchen. Sport im Freien gehört zur Nachbarschaft wie die Kioske an der Ecke.
+                </p>
+                <p>
+                    Die Idee dahinter: Nachbarinnen und Nachbarn können öffentliche Plätze auf einer gemeinsamen Karte markieren,
+                    Körbe ohne Netz, kaputte Tore oder gesperrte Cages melden und Orte abhaken, sobald sie wieder bespielbar sind.
+                    So sieht man auf einen Blick, wo gerade gespielt werden kann und wo eine Meldung bei der Stadt oder dem Ortsamt fehlt.
+                </p>
+                <p>
+                    Dieses Projekt ist bewusst als schlichter, eigenständiger Prototyp (eine einzelne HTML-Datei für GitHub Pages) gedacht,
+                    den jede Person als Inspiration nehmen, forken und mit einem eigenen Backend weiterentwickeln kann.
+                </p>
+
+                <div class="tiny-readme-footer">
+                    <span>hinweis: keine lokale speicherung</span>
+                    <button type="button" id="btn-toggle-users-dump" class="tiny-link">user (1000)</button>
+                </div>
+
+                <div id="panel-users-dump" class="mono-dump is-hidden">
+                    <div class="mono-toolbar">
+                        <span>// mock_users_prototype (client-side, invalid addresses)</span>
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.35rem;">
+                            <input type="text" id="dump-search" placeholder="filter..." style="padding:2px 6px; font-size:10px; border:1px solid var(--border); border-radius:4px; font-family:inherit; width:120px;">
+                            <button type="button" id="btn-copy-dump" style="padding:2px 7px; font-size:10px; border:1px solid var(--border); border-radius:4px; background:#fff; cursor:pointer; font-family:inherit;">copy</button>
+                            <button type="button" id="btn-download-dump" style="padding:2px 7px; font-size:10px; border:1px solid var(--border); border-radius:4px; background:#fff; cursor:pointer; font-family:inherit;">.txt</button>
+                        </div>
+                    </div>
+                    <div class="mono-table-wrap">
+                        <table class="mono-table">
+                            <thead>
+                                <tr>
+                                    <th>user</th>
+                                    <th>email</th>
+                                    <th>password <span style="opacity:0.65;">(hover/click)</span></th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="dump-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div style="padding:0.3rem 0.75rem; background:#f4efe4; border-top:1px solid var(--border); font-size:9.5px; color:#857b6c; display:flex; justify-content:space-between;">
+                        <span id="dump-count">1000 / 1000</span>
+                        <span>fiktive testdaten · keine echten konten</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container-app footer-inner">
+            <span><strong>Basketball &amp; Fußball Frankfurt</strong> · Offener Prototyp</span>
+            <div style="display:flex; align-items:center; gap:0.9rem;">
+                <button type="button" id="btn-open-user" class="footer-link">Benutzer</button>
+                <button type="button" id="btn-open-readme" class="footer-link">README</button>
+            </div>
+            <span>Keine echte Datenspeicherung · © OpenStreetMap</span>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var toastTimer = null;
+            function showToast(message) {
+                var el = document.getElementById('toast');
+                if (!el) return;
+                el.textContent = message;
+                el.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove('show');
+                }, 3200);
+            }
+
+            // Bekannte öffentliche Plätze in verschiedenen Stadtteilen
+            var spots = [
+                {
+                    id: 1,
+                    name: 'Sportcampus Ginnheim',
+                    district: 'Ginnheim',
+                    lat: 50.1522,
+                    lng: 8.6465,
+                    note: 'Streetball-Körbe neben den Kunstrasenfeldern, abends gut besucht',
+                    free: true
+                },
+                {
+                    id: 2,
+                    name: 'Bolzplatz Niddapark',
+                    district: 'Ginnheim (Niddapark)',
+                    lat: 50.1408,
+                    lng: 8.6570,
+                    note: 'Kleiner Bolzplatz beim Spielplatz, Torwände locker',
+                    free: true
+                },
+                {
+                    id: 3,
+                    name: 'Streetball-Court am Rebstockpark',
+                    district: 'Gallus (Rebstock)',
+                    lat: 50.1072,
+                    lng: 8.6258,
+                    note: 'Zwei Körbe, Belag frisch saniert',
+                    free: true
+                },
+                {
+                    id: 4,
+                    name: 'Ballfeld im Hafenpark',
+                    district: 'Ostend',
+                    lat: 50.1125,
+                    lng: 8.7058,
+                    note: 'Court mit Blick auf die Skyline, Körbe teils hoch',
+                    free: true
+                },
+                {
+                    id: 5,
+                    name: 'Bolzplatz Günthersburgpark',
+                    district: 'Bornheim',
+                    lat: 50.1300,
+                    lng: 8.6903,
+                    note: 'Ein Tor fehlt, Netz kaputt – Meldung läuft',
+                    free: false
+                },
+                {
+                    id: 6,
+                    name: 'Streetball-Court Ostpark',
+                    district: 'Bornheim',
+                    lat: 50.1245,
+                    lng: 8.7020,
+                    note: 'Körbe lassen sich absenken, Belag sandig',
+                    free: true
+                },
+                {
+                    id: 7,
+                    name: 'Cage-Platz Kalbach-Riedberg',
+                    district: 'Kalbach-Riedberg',
+                    lat: 50.1447,
+                    lng: 8.6947,
+                    note: 'Cage mit Kunstrasen, Flutlicht bis 21 Uhr',
+                    free: true
+                },
+                {
+                    id: 8,
+                    name: 'Kunstrasenplatz Nieder-Eschbach',
+                    district: 'Nieder-Eschbach',
+                    lat: 50.1865,
+                    lng: 8.6958,
+                    note: 'Kleiner Kunstrasenplatz beim Sportzentrum, Wochenendbetrieb',
+                    free: true
+                },
+                {
+                    id: 9,
+                    name: 'Fußballplatz am Brentanobad',
+                    district: 'Rödelheim',
+                    lat: 50.1270,
+                    lng: 8.6312,
+                    note: 'Platz neben dem Freibad, zeitweise gesperrt',
+                    free: false
+                },
+                {
+                    id: 10,
+                    name: 'Bolzplatz Praunheimer Weg',
+                    district: 'Praunheim',
+                    lat: 50.1342,
+                    lng: 8.6296,
+                    note: 'Ascheplatz, Tore mit Netz',
+                    free: true
+                },
+                {
+                    id: 11,
+                    name: 'Basketballcourt Sandhof',
+                    district: 'Nied',
+                    lat: 50.0857,
+                    lng: 8.6573,
+                    note: 'Court am Jugendzentrum, Körbe ohne Netze',
+                    free: true
+                },
+                {
+                    id: 12,
+                    name: 'Cage am Ratsweg',
+                    district: 'Fechenheim',
+                    lat: 50.1307,
+                    lng: 8.7390,
+                    note: 'Cage-Platz am Stadion am Ratsweg, Beleuchtung defekt',
+                    free: false
+                },
+                {
+                    id: 13,
+                    name: 'Streetball-Körbe an der Eschersheimer Anlage',
+                    district: 'Nordend',
+                    lat: 50.1250,
+                    lng: 8.6795,
+                    note: 'Zwei Körbe in den Anlagen, morgens ruhig',
+                    free: true
+                }
+            ];
+
+            var currentFilter = 'all';
+            var nextSpotId = 14;
+            var map = null;
+            var markersById = {};
+            var mapReady = false;
+
+            function initMap() {
+                var mapEl = document.getElementById('map');
+                var fallbackEl = document.getElementById('map-fallback');
+
+                if (typeof L === 'undefined' || !mapEl) {
+                    if (mapEl) mapEl.style.display = 'none';
+                    if (fallbackEl) fallbackEl.style.display = 'flex';
+                    return;
+                }
+
+                try {
+                    map = L.map('map', {
+                        center: [50.1109, 8.6821],
+                        zoom: 13
+                    });
+
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19,
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(map);
+
+                    map.on('click', function (e) {
+                        var lat = e.latlng.lat.toFixed(4);
+                        var lng = e.latlng.lng.toFixed(4);
+                        document.getElementById('spot-lat').value = lat;
+                        document.getElementById('spot-lng').value = lng;
+                        document.getElementById('add-spot-card').classList.remove('is-hidden');
+                        document.getElementById('spot-name').focus();
+                        showToast('Koordinaten übernommen: ' + lat + ', ' + lng);
+                    });
+
+                    mapReady = true;
+                    setTimeout(function () {
+                        if (map) map.invalidateSize();
+                    }, 200);
+                } catch (err) {
+                    if (mapEl) mapEl.style.display = 'none';
+                    if (fallbackEl) fallbackEl.style.display = 'flex';
+                }
+            }
+
+            function getFilteredSpots() {
+                if (currentFilter === 'free') {
+                    return spots.filter(function (s) { return s.free; });
+                }
+                if (currentFilter === 'locked') {
+                    return spots.filter(function (s) { return !s.free; });
+                }
+                return spots;
+            }
+
+            function renderStats() {
+                var total = spots.length;
+                var free = spots.filter(function (s) { return s.free; }).length;
+                var locked = total - free;
+                document.getElementById('stat-total').textContent = total;
+                document.getElementById('stat-free').textContent = free;
+                document.getElementById('stat-locked').textContent = locked;
+            }
+
+            function renderMarkers() {
+                if (!mapReady || !map) return;
+
+                Object.keys(markersById).forEach(function (id) {
+                    map.removeLayer(markersById[id]);
+                });
+                markersById = {};
+
+                getFilteredSpots().forEach(function (spot) {
+                    var color = spot.free ? '#2d6a4f' : '#b85d38';
+                    var marker = L.circleMarker([spot.lat, spot.lng], {
+                        radius: 10,
+                        fillColor: color,
+                        color: '#ffffff',
+                        weight: 2.5,
+                        opacity: 1,
+                        fillOpacity: 0.92
+                    }).addTo(map);
+
+                    var statusText = spot.free ? 'Bespielbar' : 'Gesperrt';
+                    var popupContent = document.createElement('div');
+                    popupContent.style.fontFamily = 'Inter, sans-serif';
+                    popupContent.style.fontSize = '12px';
+                    popupContent.style.minWidth = '160px';
+
+                    var title = document.createElement('strong');
+                    title.textContent = spot.name;
+                    popupContent.appendChild(title);
+
+                    var meta = document.createElement('div');
+                    meta.style.color = '#6b5f4f';
+                    meta.style.margin = '2px 0 6px';
+                    meta.textContent = (spot.district || 'Frankfurt') + ' · ' + statusText;
+                    popupContent.appendChild(meta);
+
+                    if (spot.note) {
+                        var note = document.createElement('div');
+                        note.style.marginBottom = '6px';
+                        note.textContent = spot.note;
+                        popupContent.appendChild(note);
+                    }
+
+                    var toggleBtn = document.createElement('button');
+                    toggleBtn.type = 'button';
+                    toggleBtn.textContent = spot.free ? 'Als gesperrt melden' : 'Als bespielbar markieren';
+                    toggleBtn.style.padding = '4px 8px';
+                    toggleBtn.style.borderRadius = '6px';
+                    toggleBtn.style.border = 'none';
+                    toggleBtn.style.cursor = 'pointer';
+                    toggleBtn.style.fontSize = '11px';
+                    toggleBtn.style.fontWeight = '600';
+                    toggleBtn.style.background = spot.free ? '#f9ebe4' : '#e3efe7';
+                    toggleBtn.style.color = spot.free ? '#b85d38' : '#1f3a2e';
+                    toggleBtn.addEventListener('click', function () {
+                        toggleSpot(spot.id);
+                    });
+                    popupContent.appendChild(toggleBtn);
+
+                    marker.bindPopup(popupContent);
+                    markersById[spot.id] = marker;
+                });
+            }
+
+            function renderList() {
+                var listEl = document.getElementById('spot-list');
+                listEl.innerHTML = '';
+                var filtered = getFilteredSpots();
+
+                if (filtered.length === 0) {
+                    var empty = document.createElement('div');
+                    empty.style.textAlign = 'center';
+                    empty.style.padding = '1.5rem 0.5rem';
+                    empty.style.fontSize = '0.85rem';
+                    empty.style.color = '#6b5f4f';
+                    empty.textContent = 'Keine Plätze in dieser Ansicht.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                filtered.forEach(function (spot) {
+                    var item = document.createElement('div');
+                    item.className = 'spot-item' + (spot.free ? ' free' : '');
+
+                    var top = document.createElement('div');
+                    top.className = 'spot-top';
+
+                    var left = document.createElement('div');
+                    var nameEl = document.createElement('div');
+                    nameEl.className = 'spot-name';
+                    nameEl.textContent = spot.name;
+                    nameEl.addEventListener('click', function () {
+                        if (mapReady && map) {
+                            map.setView([spot.lat, spot.lng], 15);
+                            if (markersById[spot.id]) {
+                                markersById[spot.id].openPopup();
+                            }
+                        }
+                    });
+                    left.appendChild(nameEl);
+
+                    var metaEl = document.createElement('div');
+                    metaEl.className = 'spot-meta';
+                    metaEl.textContent = (spot.district || 'Frankfurt') + (spot.note ? ' · ' + spot.note : '');
+                    left.appendChild(metaEl);
+
+                    var badge = document.createElement('span');
+                    badge.className = 'badge ' + (spot.free ? 'badge-free' : 'badge-locked');
+                    badge.textContent = spot.free ? '✓ Bespielbar' : 'Gesperrt';
+
+                    top.appendChild(left);
+                    top.appendChild(badge);
+                    item.appendChild(top);
+
+                    var actions = document.createElement('div');
+                    actions.className = 'spot-actions';
+
+                    var coords = document.createElement('span');
+                    coords.style.fontSize = '0.72rem';
+                    coords.style.color = '#8a7f70';
+                    coords.textContent = spot.lat.toFixed(4) + ', ' + spot.lng.toFixed(4);
+
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-sm ' + (spot.free ? 'btn-outline' : 'btn-primary');
+                    btn.textContent = spot.free ? 'Gesperrt melden' : '✓ Wieder bespielbar';
+                    btn.addEventListener('click', function () {
+                        toggleSpot(spot.id);
+                    });
+
+                    actions.appendChild(coords);
+                    actions.appendChild(btn);
+                    item.appendChild(actions);
+
+                    listEl.appendChild(item);
+                });
+            }
+
+            function renderAll() {
+                renderStats();
+                renderList();
+                renderMarkers();
+            }
+
+            function toggleSpot(id) {
+                for (var i = 0; i < spots.length; i++) {
+                    if (spots[i].id === id) {
+                        spots[i].free = !spots[i].free;
+                        showToast(spots[i].free ? 'Platz als bespielbar markiert.' : 'Platz als gesperrt gemeldet.');
+                        break;
+                    }
+                }
+                renderAll();
+            }
+
+            document.querySelectorAll('.filter-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    document.querySelectorAll('.filter-btn').forEach(function (b) {
+                        b.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    currentFilter = btn.getAttribute('data-filter');
+                    renderAll();
+                });
+            });
+
+            document.getElementById('btn-center-map').addEventListener('click', function () {
+                if (mapReady && map) {
+                    map.setView([50.1109, 8.6821], 13);
+                } else {
+                    showToast('Kartenansicht ist aktuell offline.');
+                }
+            });
+
+            var addCard = document.getElementById('add-spot-card');
+            document.getElementById('btn-toggle-add').addEventListener('click', function () {
+                addCard.classList.toggle('is-hidden');
+                if (!addCard.classList.contains('is-hidden')) {
+                    document.getElementById('spot-name').focus();
+                }
+            });
+
+            document.getElementById('btn-close-add').addEventListener('click', function () {
+                addCard.classList.add('is-hidden');
+            });
+
+            document.getElementById('form-add-spot').addEventListener('submit', function (e) {
+                e.preventDefault();
+                var name = document.getElementById('spot-name').value.trim();
+                var district = document.getElementById('spot-district').value.trim() || 'Frankfurt';
+                var lat = parseFloat(document.getElementById('spot-lat').value);
+                var lng = parseFloat(document.getElementById('spot-lng').value);
+                var note = document.getElementById('spot-note').value.trim();
+
+                if (!name || isNaN(lat) || isNaN(lng)) {
+                    showToast('Bitte gib eine Bezeichnung und gültige Koordinaten ein.');
+                    return;
+                }
+
+                var newSpot = {
+                    id: nextSpotId++,
+                    name: name,
+                    district: district,
+                    lat: lat,
+                    lng: lng,
+                    note: note,
+                    free: true
+                };
+
+                spots.unshift(newSpot);
+                document.getElementById('form-add-spot').reset();
+                document.getElementById('spot-lat').value = '50.1109';
+                document.getElementById('spot-lng').value = '8.6821';
+                addCard.classList.add('is-hidden');
+                renderAll();
+
+                if (mapReady && map) {
+                    map.setView([lat, lng], 14);
+                }
+                showToast('Platz hinzugefügt (nur für diese Sitzung).');
+            });
+
+            var panelUser = document.getElementById('panel-user');
+            var panelReadme = document.getElementById('panel-readme');
+            var panelDump = document.getElementById('panel-users-dump');
+
+            document.getElementById('btn-open-user').addEventListener('click', function () {
+                panelUser.classList.toggle('is-hidden');
+                if (!panelUser.classList.contains('is-hidden')) {
+                    panelUser.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+            document.getElementById('btn-close-user').addEventListener('click', function () {
+                panelUser.classList.add('is-hidden');
+            });
+
+            document.getElementById('btn-open-readme').addEventListener('click', function () {
+                panelReadme.classList.toggle('is-hidden');
+                if (!panelReadme.classList.contains('is-hidden')) {
+                    panelReadme.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+
+            document.getElementById('btn-close-readme').addEventListener('click', function () {
+                panelReadme.classList.add('is-hidden');
+            });
+
+            var tabLogin = document.getElementById('tab-login');
+            var tabRegister = document.getElementById('tab-register');
+            var formLogin = document.getElementById('form-login');
+            var formRegister = document.getElementById('form-register');
+            var loginStatus = document.getElementById('login-status');
+
+            tabLogin.addEventListener('click', function () {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                formLogin.classList.remove('is-hidden');
+                formRegister.classList.add('is-hidden');
+            });
+
+            tabRegister.addEventListener('click', function () {
+                tabRegister.classList.add('active');
+                tabLogin.classList.remove('active');
+                formRegister.classList.remove('is-hidden');
+                formLogin.classList.add('is-hidden');
+            });
+
+            // Simulierter Login: fiktive Zugänge aus der Tabelle werden erkannt,
+            // alles andere wird im Prototyp einfach als Gast akzeptiert.
+            formLogin.addEventListener('submit', function (e) {
+                e.preventDefault();
+                generateFakeUsers();
+                var rawInput = document.getElementById('login-user').value.trim();
+                var rawPass = document.getElementById('login-pass').value;
+                var found = null;
+
+                if (rawInput) {
+                    var needle = rawInput.toLowerCase();
+                    for (var i = 0; i < fakeUsers.length; i++) {
+                        if (fakeUsers[i].user.toLowerCase() === needle || fakeUsers[i].email.toLowerCase() === needle) {
+                            found = fakeUsers[i];
+                            break;
+                        }
+                    }
+                }
+
+                if (found) {
+                    loginStatus.textContent = 'Simulierter Login erfolgreich als „' + found.user + '“ (fiktives Testkonto, nichts gespeichert).' + (rawPass === found.password ? '' : ' Passwort wurde im Prototyp nicht geprüft.');
+                } else {
+                    var guest = rawInput || 'Gast';
+                    loginStatus.textContent = 'Simulierter Login aktiv als „' + guest + '“ (keine Daten gespeichert).';
+                }
+                loginStatus.classList.remove('is-hidden');
+                showToast('Simulierter Login erfolgreich.');
+            });
+
+            formRegister.addEventListener('submit', function (e) {
+                e.preventDefault();
+                showToast('Hinweis: Prototyp – es werden keinerlei Daten gespeichert.');
+            });
+
+            var fakeUsers = [];
+            var dumpGenerated = false;
+
+            // 1000 fiktive Konten. Alle Mail-Domains sind absichtlich kaputte
+            // Yahoo-/GMX-Varianten, damit keine reale Adresse entstehen kann.
+            function generateFakeUsers() {
+                if (dumpGenerated) return;
+                var prefixes = ['basket', 'streetball', 'cage', 'dunk', 'bball', 'bolz', 'kicker', 'flutlicht', 'rebound', 'anpfiff', 'freiwurf', 'torwart'];
+                var middles = ['korb', 'tor', 'court', 'netz', 'bolz', 'kick', 'flut', 'ring'];
+                var domains = ['yähoo.com', 'yahoo:com', 'yähoo,com', 'yahoo..com', 'y mail.com', 'yahoo,com', 'yahóo.com', 'yahoo..de', 'gmx:de', 'gmx,de', 'gmx..de', 'g mx.de', 'gmx;de'];
+                var separators = ['.', ',', '_', 'ä', 'í'];
+
+                // Baustein 1: deutsche Alltagswörter mit Zufalls-Groß/Klein + Zahlen + Sonderzeichen
+                var words = ['Tor', 'Korb', 'Ball', 'Netz', 'Court', 'Haus', 'Baum', 'Rum', 'Verein', 'Anpfiff', 'Elfmeter', 'Flutlicht', 'Rebound', 'Freiwurf', 'Spiel', 'Bank'];
+                var specials = ['!', '#', '$', '%', '&', '/', '?', '¢', '.', '*'];
+                var letters = 'abcdefghijklmnopqrstuvwxyz';
+
+                function caseShuffle(word) {
+                    var out = '';
+                    for (var c = 0; c < word.length; c++) {
+                        var ch = word[c];
+                        out += (Math.random() < 0.38) ? ch.toUpperCase() : ch.toLowerCase();
+                    }
+                    return out;
+                }
+
+                function randString(pool, len) {
+                    var out = '';
+                    for (var c = 0; c < len; c++) {
+                        out += pool[Math.floor(Math.random() * pool.length)];
+                    }
+                    return out;
+                }
+
+                function buildPassword(i) {
+                    var kind = i % 4;
+                    if (kind === 0) {
+                        // Wort + Zahl + Sonderzeichen
+                        return caseShuffle(words[i % words.length]) + randString('0123456789', 2 + (i % 3)) + specials[(i * 5) % specials.length];
+                    }
+                    if (kind === 1) {
+                        // kryptisch, nur Buchstaben
+                        return randString(letters, 5 + (i % 5));
+                    }
+                    if (kind === 2) {
+                        // Buchstaben + lange Zahl, manchmal mit ¢
+                        var pw = randString(letters, 4 + (i % 3)) + randString('0123456789', 6 + (i % 4));
+                        return (i % 3 === 0) ? pw + '¢' : pw;
+                    }
+                    // Buchstaben + Zahl + Sonderzeichen-Drill
+                    return randString(letters, 4 + (i % 3)) + randString('0123456789', 6 + (i % 4)) + randString('/()&!?#¢%', 2 + (i % 3));
+                }
+
+                for (var i = 1; i <= 1000; i++) {
+                    var num = String(i).padStart(3, '0');
+                    var p = prefixes[i % prefixes.length];
+                    var m = middles[Math.floor(i / prefixes.length) % middles.length];
+                    var d = domains[i % domains.length];
+                    var sep = separators[i % separators.length];
+
+                    fakeUsers.push({
+                        user: p + '_' + num,
+                        email: p + sep + m + num + '@' + d,
+                        password: buildPassword(i)
+                    });
+                }
+                dumpGenerated = true;
+            }
+
+            function renderDumpTable(list) {
+                var tbody = document.getElementById('dump-tbody');
+                var countEl = document.getElementById('dump-count');
+                tbody.innerHTML = '';
+
+                var frag = document.createDocumentFragment();
+                list.forEach(function (item) {
+                    var tr = document.createElement('tr');
+
+                    var tdUser = document.createElement('td');
+                    var userLink = document.createElement('span');
+                    userLink.className = 'row-user-link';
+                    userLink.textContent = item.user;
+                    userLink.title = 'Klicken, um sich simuliert einzuloggen';
+                    userLink.addEventListener('click', function () {
+                        simulateRowLogin(item);
+                    });
+                    tdUser.appendChild(userLink);
+                    tr.appendChild(tdUser);
+
+                    var tdEmail = document.createElement('td');
+                    tdEmail.textContent = item.email;
+                    tr.appendChild(tdEmail);
+
+                    var tdPw = document.createElement('td');
+                    var span = document.createElement('span');
+                    span.className = 'pw-hidden';
+                    span.textContent = item.password;
+                    span.title = 'Hover oder Klick zum Anzeigen';
+                    span.addEventListener('click', function () {
+                        span.classList.toggle('revealed');
+                    });
+                    tdPw.appendChild(span);
+                    tr.appendChild(tdPw);
+
+                    var tdBtn = document.createElement('td');
+                    var loginBtn = document.createElement('button');
+                    loginBtn.type = 'button';
+                    loginBtn.className = 'row-login-btn';
+                    loginBtn.textContent = 'login';
+                    loginBtn.addEventListener('click', function () {
+                        simulateRowLogin(item);
+                    });
+                    tdBtn.appendChild(loginBtn);
+                    tr.appendChild(tdBtn);
+
+                    frag.appendChild(tr);
+                });
+
+                tbody.appendChild(frag);
+                countEl.textContent = list.length + ' / 1000';
+            }
+
+            // Klick auf Tabelleneintrag: Zugangsdaten ins Login-Formular übernehmen
+            // und den simulierten Login direkt auslösen.
+            function simulateRowLogin(item) {
+                tabLogin.classList.add('active');
+                tabRegister.classList.remove('active');
+                formLogin.classList.remove('is-hidden');
+                formRegister.classList.add('is-hidden');
+
+                panelUser.classList.remove('is-hidden');
+                document.getElementById('login-user').value = item.user;
+                document.getElementById('login-pass').value = item.password;
+
+                formLogin.requestSubmit ? formLogin.requestSubmit() : formLogin.dispatchEvent(new Event('submit', { cancelable: true }));
+                panelUser.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            document.getElementById('btn-toggle-users-dump').addEventListener('click', function () {
+                panelDump.classList.toggle('is-hidden');
+                if (!panelDump.classList.contains('is-hidden')) {
+                    generateFakeUsers();
+                    renderDumpTable(fakeUsers);
+                }
+            });
+
+            document.getElementById('dump-search').addEventListener('input', function (e) {
+                var q = e.target.value.trim().toLowerCase();
+                if (!q) {
+                    renderDumpTable(fakeUsers);
+                    return;
+                }
+                var filtered = fakeUsers.filter(function (item) {
+                    return item.user.toLowerCase().indexOf(q) !== -1 || item.email.toLowerCase().indexOf(q) !== -1;
+                });
+                renderDumpTable(filtered);
+            });
+
+            document.getElementById('btn-copy-dump').addEventListener('click', function () {
+                generateFakeUsers();
+                var text = fakeUsers.map(function (i) {
+                    return i.user + '\t' + i.email + '\t' + i.password;
+                }).join('\n');
+
+                var ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('1000 Einträge kopiert.');
+                } catch (err) {
+                    showToast('Kopieren nicht möglich.');
+                }
+                document.body.removeChild(ta);
+            });
+
+            document.getElementById('btn-download-dump').addEventListener('click', function () {
+                generateFakeUsers();
+                var text = fakeUsers.map(function (i) {
+                    return i.user + '\t' + i.email + '\t' + i.password;
+                }).join('\n');
+
+                var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'prototyp_user_1000.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            });
+
+            initMap();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
